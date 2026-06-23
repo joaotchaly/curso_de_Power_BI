@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual Power BI — Ministério do Planeamento de Angola</title>
+<style>
+:root {
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f4f3f1;
+  --surface-3: #ece9e5;
+  --border: #e2dfd9;
+  --border-strong: #c9c4bc;
+  --text: #1a1916;
+  --text-2: #4a4740;
+  --text-3: #7a7670;
+  --accent: #1F4E79;
+  --accent-light: #e8f0f7;
+  --accent-2: #2E7D32;
+  --keyword: #6d28d9;
+  --fn: #0284c7;
+  --string: #059669;
+  --num: #d97706;
+  --sidebar-w: 280px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,.08), 0 2px 4px -1px rgba(0,0,0,.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08);
+  --transition: 150ms ease;
+  --p1: #1F4E79; --p2: #2E7D32; --p3: #6A1B9A; --p4: #C62828; --p5: #0277BD; --p6: #F57F17;
+}
+[data-theme="dark"] {
+  --bg: #111110;
+  --surface: #1c1b19;
+  --surface-2: #242320;
+  --surface-3: #2e2c29;
+  --border: #333129;
+  --border-strong: #4a4740;
+  --text: #f0ede8;
+  --text-2: #c4bfb8;
+  --text-3: #8a857e;
+  --accent-light: #1a2d3d;
+  --keyword: #a78bfa;
+  --fn: #38bdf8;
+  --string: #34d399;
+  --num: #fbbf24;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:15px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;transition:background var(--transition),color var(--transition)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;height:auto}
+
+/* PROGRESS BAR */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),#4f9ed4);z-index:9999;transition:width .1s linear;width:0}
+
+/* SIDEBAR */
+#sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;z-index:100;display:flex;flex-direction:column;transition:transform var(--transition)}
+#sidebar-header{padding:20px 20px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+#sidebar-logo{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#sidebar-logo .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),#2d7fc1);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#sidebar-logo .logo-icon svg{width:18px;height:18px;fill:#fff}
+.logo-title{font-size:.8rem;font-weight:700;color:var(--text);letter-spacing:.01em;line-height:1.2}
+.logo-sub{font-size:.68rem;color:var(--text-3);margin-top:2px}
+#sidebar-search{margin-top:12px;position:relative}
+#sidebar-search input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);color:var(--text);font-size:.78rem;outline:none;transition:border-color var(--transition)}
+#sidebar-search input:focus{border-color:var(--accent)}
+#sidebar-search .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-3)}
+#sidebar-nav{flex:1;overflow-y:auto;padding:10px 0 20px}
+.nav-group{margin-bottom:2px}
+.nav-group-label{padding:10px 20px 4px;font-size:.66rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em}
+.nav-item{display:block;padding:6px 20px;font-size:.78rem;color:var(--text-2);cursor:pointer;border-left:2px solid transparent;transition:all var(--transition);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item:hover{color:var(--text);background:var(--surface-2);text-decoration:none}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:var(--accent-light);font-weight:600}
+.nav-item .nav-badge{display:inline-block;font-size:.6rem;padding:1px 5px;border-radius:10px;background:var(--surface-3);color:var(--text-3);margin-left:4px;vertical-align:middle}
+
+/* TOP BAR */
+#topbar{position:fixed;top:3px;left:var(--sidebar-w);right:0;height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:99;gap:12px}
+#hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--text);border-radius:var(--radius)}
+.topbar-title{font-size:.85rem;font-weight:600;color:var(--text-2)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+#theme-toggle{background:none;border:1px solid var(--border);border-radius:var(--radius);padding:6px 8px;cursor:pointer;color:var(--text-2);display:flex;align-items:center;gap:5px;font-size:.75rem;transition:all var(--transition)}
+#theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+#back-to-top{position:fixed;bottom:28px;right:28px;width:40px;height:40px;background:var(--accent);color:#fff;border:none;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:var(--shadow-md);transition:all var(--transition);z-index:200}
+#back-to-top:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+#back-to-top.visible{display:flex}
+
+/* MAIN */
+#main{margin-left:var(--sidebar-w);margin-top:55px;min-height:calc(100vh - 55px)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#0d2940 0%,#1F4E79 40%,#1e6fa8 70%,#0e3a5c 100%);background-size:200% 200%;animation:heroShift 8s ease infinite;padding:56px 48px 52px;position:relative;overflow:hidden}
+@keyframes heroShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.hero-eyebrow::before{content:'';display:block;width:20px;height:1px;background:rgba(255,255,255,.4)}
+.hero h1{font-size:2.2rem;font-weight:800;color:#fff;line-height:1.2;margin-bottom:14px;max-width:600px}
+.hero-sub{font-size:1rem;color:rgba(255,255,255,.7);max-width:520px;margin-bottom:28px;line-height:1.6}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap}
+.hero-stat{text-align:left}
+.hero-stat .val{font-size:1.6rem;font-weight:800;color:#fff;line-height:1}
+.hero-stat .lbl{font-size:.72rem;color:rgba(255,255,255,.55);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+
+/* CONTENT */
+.content{max-width:900px;padding:40px 48px 80px}
+section{margin-bottom:60px;opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+section.visible{opacity:1;transform:translateY(0)}
+
+/* TYPOGRAPHY */
+h2{font-size:1.45rem;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.3}
+h3{font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:8px}
+h4{font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:6px}
+p{color:var(--text-2);margin-bottom:12px;line-height:1.7}
+.section-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);margin-bottom:8px}
+.section-divider{height:1px;background:var(--border);margin:36px 0}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;box-shadow:var(--shadow);transition:box-shadow var(--transition),transform var(--transition)}
+.card:hover{box-shadow:var(--shadow-md)}
+.card-sm{padding:16px 20px}
+
+/* TUTORIAL */
+.tutorial-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:20px}
+.tutorial-header{background:var(--surface-2);padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.tutorial-header .t-icon{width:32px;height:32px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tutorial-header .t-icon svg{fill:#fff;width:16px;height:16px}
+.tutorial-body{padding:20px 24px}
+.tutorial-context{color:var(--text-2);font-size:.88rem;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.steps-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.steps-list li{display:flex;gap:14px;align-items:flex-start}
+.step-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:.73rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step-text{font-size:.87rem;color:var(--text-2);line-height:1.6}
+.step-text code{background:var(--surface-2);border:1px solid var(--border);padding:1px 5px;border-radius:3px;font-family:'Consolas','Courier New',monospace;font-size:.82em;color:var(--text)}
+.example-box{background:var(--accent-light);border:1px solid rgba(31,78,121,.15);border-radius:var(--radius);padding:14px 16px;margin-top:16px}
+.example-box .ex-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:6px}
+.example-box p{color:var(--text-2);font-size:.85rem;margin:0}
+
+/* DAX CODE BLOCK */
+.dax-block{margin-bottom:20px;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.dax-header{background:var(--surface-2);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.dax-name{font-size:.83rem;font-weight:700;color:var(--text);font-family:'Consolas','Courier New',monospace}
+.dax-category{font-size:.65rem;padding:2px 8px;border-radius:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.cat-kpi{background:#e8f0f7;color:#1F4E79}
+.cat-exec{background:#e8f5e9;color:#2E7D32}
+.cat-time{background:#ede7f6;color:#6A1B9A}
+.cat-col{background:#fce4ec;color:#C62828}
+.dax-desc{font-size:.8rem;color:var(--text-3);font-style:italic;padding:6px 16px 0;background:var(--surface-2)}
+.dax-code{padding:16px;background:var(--surface);font-family:'Consolas','Courier New',monospace;font-size:.82rem;line-height:1.7;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.dax-code .k{color:var(--keyword);font-weight:600}
+.dax-code .f{color:var(--fn)}
+.dax-code .s{color:var(--string)}
+.dax-code .n{color:var(--num)}
+.dax-code .c{color:var(--text-3);font-style:italic}
+.dax-footer{padding:10px 16px;background:var(--surface-2);border-top:1px solid var(--border);display:flex;justify-content:flex-end}
+.copy-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:5px 14px;font-size:.75rem;cursor:pointer;color:var(--text-2);display:flex;align-items:center;gap:5px;transition:all var(--transition);font-family:inherit}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--accent-2);color:var(--accent-2)}
+
+/* PAGE CARDS */
+.page-card{border-radius:var(--radius-lg);overflow:hidden;margin-bottom:24px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.page-card-header{padding:20px 24px;color:#fff;position:relative}
+.page-card-header h3{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:4px}
+.page-card-header .page-desc{font-size:.83rem;color:rgba(255,255,255,.75);margin:0}
+.page-card-header .page-num{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:2.5rem;font-weight:900;color:rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
+.page-card-body{padding:0}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead th{padding:10px 14px;text-align:left;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);border-bottom:2px solid var(--border);background:var(--surface-2)}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text-2);line-height:1.5}
+tbody tr:nth-child(even) td{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:none}
+td strong{color:var(--text);font-weight:600}
+td code{background:var(--surface-3);padding:1px 5px;border-radius:3px;font-family:'Consolas','Courier New',monospace;font-size:.8em;color:var(--text)}
+
+/* META BOXES */
+.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px;background:var(--surface-2);border-top:1px solid var(--border)}
+.meta-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.meta-box .meta-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);margin-bottom:8px}
+.meta-box .meta-items{display:flex;flex-wrap:wrap;gap:6px}
+.meta-tag{font-size:.75rem;padding:3px 8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-2);font-family:'Consolas','Courier New',monospace}
+
+/* DB TABLE */
+.db-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
+.db-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.db-col .col-name{font-size:.8rem;font-weight:700;color:var(--text);font-family:'Consolas','Courier New',monospace;margin-bottom:4px}
+.db-col .col-type{font-size:.7rem;padding:1px 6px;border-radius:3px;display:inline-block;margin-bottom:5px}
+.type-text{background:#e8f5e9;color:#2E7D32}
+.type-num{background:#e8f0f7;color:#1F4E79}
+.type-date{background:#ede7f6;color:#6A1B9A}
+.type-calc{background:#fff3e0;color:#E65100}
+.db-col .col-desc{font-size:.72rem;color:var(--text-3)}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:16px 0}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 16px;text-align:center}
+.stat-card .sv{font-size:1.5rem;font-weight:800;color:var(--accent);line-height:1}
+.stat-card .sl{font-size:.72rem;color:var(--text-3);margin-top:5px}
+
+/* TIPS */
+.tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tip-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;display:flex;gap:12px;align-items:flex-start;transition:box-shadow var(--transition)}
+.tip-card:hover{box-shadow:var(--shadow-md)}
+.tip-num{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tip-content h4{font-size:.88rem;margin-bottom:4px}
+.tip-content p{font-size:.8rem;color:var(--text-3);margin:0;line-height:1.5}
+
+/* GRAPH TYPE PILLS */
+.graph-types{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.g-pill{display:flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid var(--border);border-radius:20px;font-size:.75rem;color:var(--text-2);background:var(--surface)}
+
+/* DIMENSION TABLE */
+.dim-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:16px}
+.dim-header{padding:12px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.dim-header .dim-name{font-size:.9rem;font-weight:700;color:var(--text);font-family:'Consolas','Courier New',monospace}
+.dim-header .dim-rel{font-size:.72rem;color:var(--text-3)}
+.dim-body{padding:14px 16px}
+.dim-body p{font-size:.82rem;color:var(--text-2);margin-bottom:8px}
+.dim-body code{font-size:.8rem;font-family:'Consolas','Courier New',monospace;color:var(--fn);background:var(--surface-2);padding:2px 6px;border-radius:3px}
+
+/* DOMAIN BADGES */
+.domain-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.domain-badge{padding:4px 10px;border-radius:4px;font-size:.75rem;font-weight:600}
+.db-status-plan{background:#e8f0f7;color:#1F4E79}
+.db-status-exec{background:#e8f5e9;color:#2E7D32}
+.db-status-done{background:#ede7f6;color:#6A1B9A}
+.db-status-can{background:#fce4ec;color:#C62828}
+.db-prio-crit{background:#fce4ec;color:#b71c1c}
+.db-prio-alta{background:#fff3e0;color:#E65100}
+.db-prio-med{background:#e8f5e9;color:#2E7D32}
+.db-prio-baixa{background:#f3e5f5;color:#6A1B9A}
+.db-fin{background:#e8f0f7;color:#1F4E79;font-size:.7rem}
+
+/* INFO BOX */
+.info-box{background:var(--surface-2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:14px 16px;margin:14px 0}
+.info-box.warning{border-left-color:#F57F17;background:#fffbf0}
+[data-theme="dark"] .info-box.warning{background:#2a2410}
+.info-box p{margin:0;font-size:.85rem}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  #topbar{left:0}
+  #hamburger{display:flex}
+  .content{padding:24px 20px 60px}
+  .hero{padding:36px 24px}
+  .hero h1{font-size:1.6rem}
+  .hero-stats{gap:20px}
+  .meta-row{grid-template-columns:1fr}
+  .tip-grid{grid-template-columns:1fr}
+  .db-cols{grid-template-columns:1fr 1fr}
+  #sidebar-overlay{display:block}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99}
+#sidebar-overlay.active{display:block}
+
+/* PRINT */
+@media print{
+  #sidebar,#topbar,#progress-bar,#back-to-top{display:none!important}
+  #main{margin:0}
+  .content{padding:20px}
+  section{break-inside:avoid;opacity:1;transform:none}
+  .page-card{break-inside:avoid}
+}
+
+/* DAX MINI DIAGRAM */
+.pbi-diagram{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:14px 0;font-size:.75rem;font-family:'Consolas','Courier New',monospace;color:var(--text-2);line-height:1.8}
+.pbi-ui{display:inline-block;background:var(--accent);color:#fff;border-radius:3px;padding:1px 6px;font-size:.72rem;font-weight:600;font-family:inherit}
+.arrow{color:var(--text-3)}
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+<div id="sidebar-overlay"></div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div id="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 3h18v4H3V3zm0 6h12v4H3V9zm0 6h18v4H3v-4z"/></svg>
+      </div>
+      <div>
+        <div class="logo-title">Manual Power BI</div>
+        <div class="logo-sub">Ministério do Planeamento · Angola</div>
+      </div>
+    </div>
+    <div id="sidebar-search">
+      <span class="search-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+      <input type="text" id="search-input" placeholder="Pesquisar secção…" autocomplete="off">
+    </div>
+  </div>
+  <div id="sidebar-nav">
+    <div class="nav-group">
+      <div class="nav-group-label">Fundamentos</div>
+      <a class="nav-item active" data-section="s1" href="#s1">1. Introdução</a>
+      <a class="nav-item" data-section="s2" href="#s2">2. Base de Dados</a>
+      <a class="nav-item" data-section="s3" href="#s3">3. Setup Inicial</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Tutoriais</div>
+      <a class="nav-item" data-section="s4" href="#s4">4. Criar Medida DAX</a>
+      <a class="nav-item" data-section="s5" href="#s5">5. Coluna Calculada</a>
+      <a class="nav-item" data-section="s6" href="#s6">6. Tabela Dimensão</a>
+      <a class="nav-item" data-section="s7" href="#s7">7. Cartão KPI</a>
+      <a class="nav-item" data-section="s8" href="#s8">8. Gráfico</a>
+      <a class="nav-item" data-section="s9" href="#s9">9. Slicer</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Apêndice DAX</div>
+      <a class="nav-item" data-section="s10" href="#s10">10. Medidas KPI <span class="nav-badge">9</span></a>
+      <a class="nav-item" data-section="s11" href="#s11">11. Execução e Eficiência <span class="nav-badge">14</span></a>
+      <a class="nav-item" data-section="s12" href="#s12">12. Time Intelligence <span class="nav-badge">6</span></a>
+      <a class="nav-item" data-section="s13" href="#s13">13. Colunas Calculadas <span class="nav-badge">9</span></a>
+      <a class="nav-item" data-section="s14" href="#s14">14. Tabelas Dimensão <span class="nav-badge">5</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Páginas do Relatório</div>
+      <a class="nav-item" data-section="s15" href="#s15">P1 — Visão Executiva</a>
+      <a class="nav-item" data-section="s16" href="#s16">P2 — Análise Financeira</a>
+      <a class="nav-item" data-section="s17" href="#s17">P3 — Análise Geográfica</a>
+      <a class="nav-item" data-section="s18" href="#s18">P4 — Execução e Prazo</a>
+      <a class="nav-item" data-section="s19" href="#s19">P5 — Impacto Social</a>
+      <a class="nav-item" data-section="s20" href="#s20">P6 — Evolução Temporal</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Referência</div>
+      <a class="nav-item" data-section="s21" href="#s21">21. Dicas Finais <span class="nav-badge">10</span></a>
+    </div>
+  </div>
+</nav>
+
+<!-- TOP BAR -->
+<header id="topbar">
+  <button id="hamburger" aria-label="Menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <span class="topbar-title">Manual de Execução Power BI — Ministério do Planeamento</span>
+  <div class="topbar-actions">
+    <button id="theme-toggle" aria-label="Alternar tema">
+      <span id="theme-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </span>
+      <span id="theme-label">Claro</span>
+    </button>
+  </div>
+</header>
+
+<!-- BACK TO TOP -->
+<button id="back-to-top" aria-label="Voltar ao topo">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+</button>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Manual de Execução</div>
+    <h1>Relatório Power BI<br>Ministério do Planeamento</h1>
+    <p class="hero-sub">Guia passo-a-passo para construir do zero um relatório de monitorização de projetos de investimento público em Angola.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val">1.665</div><div class="lbl">Projetos</div></div>
+      <div class="hero-stat"><div class="val">18</div><div class="lbl">Províncias</div></div>
+      <div class="hero-stat"><div class="val">161</div><div class="lbl">Municípios</div></div>
+      <div class="hero-stat"><div class="val">12,5 mil M</div><div class="lbl">AOA em Orçamento</div></div>
+      <div class="hero-stat"><div class="val">6</div><div class="lbl">Páginas de análise</div></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- S1: INTRODUÇÃO -->
+  <section id="s1">
+    <div class="section-label">Secção 1</div>
+    <h2>Introdução e Estatísticas da Base</h2>
+    <p>Este manual descreve como construir, do zero, um relatório Power BI para o Ministério do Planeamento de Angola. O objetivo é monitorizar projetos de investimento público — orçamentos, prazos, execução e impacto social — em 6 páginas temáticas.</p>
+    <p>Siga as secções pela ordem apresentada. Os tutoriais genéricos (secções 3–9) ensinam as técnicas; os apêndices fornecem o DAX completo; as secções de páginas descrevem cada visual com instrução de construção.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="sv">1.665</div><div class="sl">Projetos na base</div></div>
+      <div class="stat-card"><div class="sv">18</div><div class="sl">Províncias cobertas</div></div>
+      <div class="stat-card"><div class="sv">161</div><div class="sl">Municípios distintos</div></div>
+      <div class="stat-card"><div class="sv">12,5 mil M</div><div class="sl">AOA orçamentados</div></div>
+      <div class="stat-card"><div class="sv">17</div><div class="sl">Colunas originais</div></div>
+      <div class="stat-card"><div class="sv">6</div><div class="sl">Colunas calculadas (Excel)</div></div>
+      <div class="stat-card"><div class="sv">38</div><div class="sl">Medidas DAX a criar</div></div>
+      <div class="stat-card"><div class="sv">5</div><div class="sl">Tabelas dimensão</div></div>
+    </div>
+
+    <div class="info-box">
+      <p><strong>Nota importante:</strong> Não utilizar visuais de mapa geográfico (Bing Maps, ArcGIS ou Shape Maps). A cobertura do Bing Maps em Angola é fraca. Em alternativa, usar gráficos de barras, matrizes e treemaps para análise geográfica.</p>
+    </div>
+
+    <h3 style="margin-top:24px">Domínios da base de dados</h3>
+    <p style="margin-bottom:8px"><strong>Status_Projeto:</strong></p>
+    <div class="domain-list">
+      <span class="domain-badge db-status-plan">Planeado</span>
+      <span class="domain-badge db-status-exec">Em Execução</span>
+      <span class="domain-badge db-status-done">Concluído</span>
+      <span class="domain-badge db-status-can">Cancelado</span>
+    </div>
+    <p style="margin-bottom:8px;margin-top:12px"><strong>Prioridade:</strong></p>
+    <div class="domain-list">
+      <span class="domain-badge db-prio-crit">Crítica</span>
+      <span class="domain-badge db-prio-alta">Alta</span>
+      <span class="domain-badge db-prio-med">Média</span>
+      <span class="domain-badge db-prio-baixa">Baixa</span>
+    </div>
+    <p style="margin-bottom:8px;margin-top:12px"><strong>Fonte_Financiamento:</strong></p>
+    <div class="domain-list">
+      <span class="domain-badge db-fin">OGE</span>
+      <span class="domain-badge db-fin">Banco Mundial</span>
+      <span class="domain-badge db-fin">BAD</span>
+      <span class="domain-badge db-fin">Eurobonds</span>
+      <span class="domain-badge db-fin">PPP</span>
+      <span class="domain-badge db-fin">Doadores Bilaterais</span>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S2: BASE DE DADOS -->
+  <section id="s2">
+    <div class="section-label">Secção 2</div>
+    <h2>Estrutura da Base de Dados</h2>
+    <p>A tabela principal chama-se <code>tProjetos</code> e contém 1.665 linhas. Tem 17 colunas originais (importadas do Excel) e 6 colunas pré-calculadas.</p>
+    <h3>Colunas Originais (17)</h3>
+    <div class="db-cols">
+      <div class="db-col"><div class="col-name">ID_Projeto</div><span class="col-type type-text">Texto</span><div class="col-desc">Identificador único do projeto</div></div>
+      <div class="db-col"><div class="col-name">Data_Inicio</div><span class="col-type type-date">Data</span><div class="col-desc">Data de arranque do projeto</div></div>
+      <div class="db-col"><div class="col-name">Provincia</div><span class="col-type type-text">Texto</span><div class="col-desc">Uma das 18 províncias</div></div>
+      <div class="db-col"><div class="col-name">Municipio</div><span class="col-type type-text">Texto</span><div class="col-desc">Um dos 161 municípios</div></div>
+      <div class="db-col"><div class="col-name">Tipo_Projeto</div><span class="col-type type-text">Texto</span><div class="col-desc">Categoria do projeto</div></div>
+      <div class="db-col"><div class="col-name">Setor</div><span class="col-type type-text">Texto</span><div class="col-desc">Setor económico/social</div></div>
+      <div class="db-col"><div class="col-name">Prioridade</div><span class="col-type type-text">Texto</span><div class="col-desc">Crítica / Alta / Média / Baixa</div></div>
+      <div class="db-col"><div class="col-name">Area_Intervencao_ha</div><span class="col-type type-num">Número</span><div class="col-desc">Área em hectares</div></div>
+      <div class="db-col"><div class="col-name">Orcamento_Previsto_AOA</div><span class="col-type type-num">Número</span><div class="col-desc">Orçamento previsto em AOA</div></div>
+      <div class="db-col"><div class="col-name">Orcamento_Executado_AOA</div><span class="col-type type-num">Número</span><div class="col-desc">Orçamento executado em AOA</div></div>
+      <div class="db-col"><div class="col-name">Status_Projeto</div><span class="col-type type-text">Texto</span><div class="col-desc">Estado atual do projeto</div></div>
+      <div class="db-col"><div class="col-name">Prazo_Execucao_Dias</div><span class="col-type type-num">Número</span><div class="col-desc">Prazo planeado em dias</div></div>
+      <div class="db-col"><div class="col-name">Equipa_Responsavel</div><span class="col-type type-text">Texto</span><div class="col-desc">Equipa que gere o projeto</div></div>
+      <div class="db-col"><div class="col-name">Numero_Tecnicos</div><span class="col-type type-num">Número</span><div class="col-desc">N.º de técnicos alocados</div></div>
+      <div class="db-col"><div class="col-name">Populacao_Beneficiada</div><span class="col-type type-num">Número</span><div class="col-desc">Número de beneficiários</div></div>
+      <div class="db-col"><div class="col-name">Fonte_Financiamento</div><span class="col-type type-text">Texto</span><div class="col-desc">Origem do financiamento</div></div>
+      <div class="db-col"><div class="col-name">Data_Conclusao</div><span class="col-type type-date">Data</span><div class="col-desc">Data real de conclusão</div></div>
+    </div>
+
+    <h3 style="margin-top:24px">Colunas Pré-calculadas no Excel (6)</h3>
+    <div class="db-cols">
+      <div class="db-col"><div class="col-name">Custo_Por_Beneficiario</div><span class="col-type type-calc">Calculada</span><div class="col-desc">Previsto / Beneficiários</div></div>
+      <div class="db-col"><div class="col-name">Custo_Por_Hectare</div><span class="col-type type-calc">Calculada</span><div class="col-desc">Previsto / Hectares</div></div>
+      <div class="db-col"><div class="col-name">Beneficiarios_Por_Tecnico</div><span class="col-type type-calc">Calculada</span><div class="col-desc">Beneficiários / N.º Técnicos</div></div>
+      <div class="db-col"><div class="col-name">Taxa_Execucao</div><span class="col-type type-calc">Calculada</span><div class="col-desc">Executado / Previsto</div></div>
+      <div class="db-col"><div class="col-name">Duracao_Real_Dias</div><span class="col-type type-calc">Calculada</span><div class="col-desc">Data_Conclusao − Data_Inicio</div></div>
+      <div class="db-col"><div class="col-name">Desvio_Prazo_Dias</div><span class="col-type type-calc">Calculada</span><div class="col-desc">Duracao_Real − Prazo_Previsto</div></div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S3: SETUP -->
+  <section id="s3">
+    <div class="section-label">Secção 3</div>
+    <h2>Setup Inicial — Importar Dados</h2>
+    <p>Antes de criar qualquer visual ou medida, é preciso importar os dados e configurar o modelo corretamente.</p>
+
+    <div class="tutorial-box">
+      <div class="tutorial-header">
+        <div class="t-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <div>
+          <h3 style="margin:0;font-size:.95rem">Importar tProjetos do Excel</h3>
+        </div>
+      </div>
+      <div class="tutorial-body">
+        <p class="tutorial-context">O ficheiro fonte é um Excel (.xlsx) com a folha <strong>tProjetos</strong>. Seguir estes passos no Power BI Desktop.</p>
+        <ol class="steps-list">
+          <li><span class="step-num">1</span><span class="step-text">Abrir o Power BI Desktop → menu <code>Base</code> → botão <code>Obter Dados</code> → selecionar <code>Excel</code>.</span></li>
+          <li><span class="step-num">2</span><span class="step-text">Navegar até ao ficheiro → clicar <code>Abrir</code>. Na janela do Navegador, marcar a caixa da folha <strong>tProjetos</strong>.</span></li>
+          <li><span class="step-num">3</span><span class="step-text">Clicar <code>Transformar Dados</code> para abrir o Power Query. Verificar que as colunas de data têm o tipo <em>Data</em>, as colunas monetárias têm tipo <em>Número Decimal</em> e as colunas de texto têm tipo <em>Texto</em>.</span></li>
+          <li><span class="step-num">4</span><span class="step-text">Corrigir tipos se necessário: clicar no ícone de tipo à esquerda do nome de cada coluna → selecionar o tipo correto. Clicar <code>Fechar e Aplicar</code>.</span></li>
+          <li><span class="step-num">5</span><span class="step-text">Voltar ao Power BI Desktop. A tabela <strong>tProjetos</strong> aparece no painel <em>Campos</em> (lado direito). Confirmar que as 1.665 linhas foram carregadas: clicar em <code>Vista de Dados</code> (ícone de tabela na barra lateral esquerda).</span></li>
+          <li><span class="step-num">6</span><span class="step-text">Depois de criar a tabela <strong>dCalendario</strong> (secção 6), ir a <code>Vista de Tabela</code> → selecionar <strong>dCalendario</strong> → <code>Ferramentas de Tabela</code> → <code>Marcar como Tabela de Datas</code> → selecionar a coluna <em>Data</em>.</span></li>
+        </ol>
+        <div class="example-box">
+          <div class="ex-label">Verificação rápida</div>
+          <p>No painel Campos, expandir tProjetos e confirmar que as colunas <em>Orcamento_Previsto_AOA</em> e <em>Orcamento_Executado_AOA</em> têm o símbolo Σ (soma) — indica que o tipo é numérico e serão agregadas corretamente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S4: CRIAR MEDIDA -->
+  <section id="s4">
+    <div class="section-label">Secção 4</div>
+    <h2>Como Criar uma Medida DAX</h2>
+
+    <div class="tutorial-box">
+      <div class="tutorial-header">
+        <div class="t-icon"><svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg></div>
+        <div>
+          <h3 style="margin:0;font-size:.95rem">Criar uma Medida DAX</h3>
+        </div>
+      </div>
+      <div class="tutorial-body">
+        <p class="tutorial-context">As medidas calculam dinamicamente consoante os filtros e slicers ativos. São o núcleo do relatório — não ficam gravadas linha a linha na tabela.</p>
+        <ol class="steps-list">
+          <li><span class="step-num">1</span><span class="step-text">No painel <em>Campos</em> (direita), clicar com o botão direito em <strong>tProjetos</strong> → selecionar <code>Nova Medida</code>. A barra de fórmulas aparece no topo.</span></li>
+          <li><span class="step-num">2</span><span class="step-text">Na barra de fórmulas, apagar o texto <em>Medida =</em> e digitar a fórmula completa. Exemplo: <code>[Total Projetos] = COUNTROWS(tProjetos)</code>. Premir <kbd>Enter</kbd> ou clicar no visto ✓.</span></li>
+          <li><span class="step-num">3</span><span class="step-text">A medida aparece no painel Campos com o símbolo de calculadora. Clicar sobre ela para a selecionar.</span></li>
+          <li><span class="step-num">4</span><span class="step-text">No separador <code>Ferramentas de Medida</code> (aparece no friso quando a medida está selecionada), definir o formato: Número inteiro / Moeda (AOA) / Percentagem conforme o caso.</span></li>
+          <li><span class="step-num">5</span><span class="step-text">Opcional mas recomendado: criar uma pasta para organizar. Na propriedade <em>Pasta de Apresentação</em> (painel Propriedades), digitar <code>_KPIs</code>. Todas as medidas dessa pasta ficam agrupadas no painel Campos.</span></li>
+        </ol>
+        <div class="pbi-diagram">
+<span class="pbi-ui">Painel Campos</span>  →  <span class="arrow">►</span>  Botão direito em tProjetos  →  <span class="pbi-ui">Nova Medida</span>
+Barra de fórmulas: <span style="color:var(--fn)">[NomeMedida]</span> = <span style="color:var(--keyword)">EXPRESSÃO_DAX</span>
+<span class="pbi-ui">Ferramentas de Medida</span>  →  Formato: Moeda / Inteiro / %
+        </div>
+        <div class="example-box">
+          <div class="ex-label">Exemplo concreto</div>
+          <p>Criar a medida <strong>[Taxa de Execução Orçamental]</strong>: clicar direito em tProjetos → Nova Medida → digitar <code>[Taxa de Execução Orçamental] = DIVIDE([Orçamento Executado Total], [Orçamento Previsto Total])</code> → Enter → selecionar formato Percentagem com 1 casa decimal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S5: COLUNA CALCULADA -->
+  <section id="s5">
+    <div class="section-label">Secção 5</div>
+    <h2>Como Criar uma Coluna Calculada</h2>
+
+    <div class="tutorial-box">
+      <div class="tutorial-header">
+        <div class="t-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg></div>
+        <div>
+          <h3 style="margin:0;font-size:.95rem">Criar uma Coluna Calculada</h3>
+        </div>
+      </div>
+      <div class="tutorial-body">
+        <p class="tutorial-context">As colunas calculadas são avaliadas linha-a-linha e ficam gravadas fisicamente na tabela. Usar para segmentação e categorização (ex: Regiao, Faixa_Orcamento).</p>
+        <ol class="steps-list">
+          <li><span class="step-num">1</span><span class="step-text">Clicar no ícone <code>Vista de Dados</code> na barra lateral esquerda (ícone de tabela). Selecionar a tabela <strong>tProjetos</strong> no painel Campos.</span></li>
+          <li><span class="step-num">2</span><span class="step-text">No friso, ir ao separador <code>Ferramentas de Tabela</code> → clicar <code>Nova Coluna</code>. A barra de fórmulas fica ativa.</span></li>
+          <li><span class="step-num">3</span><span class="step-text">Digitar o nome da coluna e a expressão. Exemplo: <code>Regiao = SWITCH(TRUE(), tProjetos[Provincia] IN {"Cabinda","Zaire","Uíge"}, "Norte", ...)</code>. Cada condição SWITCH numa linha separada melhora a leitura.</span></li>
+          <li><span class="step-num">4</span><span class="step-text">Premir <kbd>Enter</kbd> ou clicar no visto ✓. A coluna nova aparece preenchida na vista de tabela — verificar que os valores fazem sentido para as primeiras linhas.</span></li>
+          <li><span class="step-num">5</span><span class="step-text">Se necessário, definir a ordenação da coluna: selecionar a coluna → <code>Ferramentas de Coluna</code> → <code>Ordenar por Coluna</code> → escolher coluna numérica de ordenação.</span></li>
+        </ol>
+        <div class="example-box">
+          <div class="ex-label">Exemplo concreto</div>
+          <p>Criar <strong>Esta_Atrasado</strong>: Vista de Dados → selecionar tProjetos → Nova Coluna → digitar <code>Esta_Atrasado = IF(tProjetos[Desvio_Prazo_Dias]>0,"Sim","Não")</code> → Enter. Usar esta coluna como slicer na Página 4.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S6: TABELA DIMENSÃO -->
+  <section id="s6">
+    <div class="section-label">Secção 6</div>
+    <h2>Como Criar uma Tabela Dimensão</h2>
+
+    <div class="tutorial-box">
+      <div class="tutorial-header">
+        <div class="t-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <div>
+          <h3 style="margin:0;font-size:.95rem">Criar uma Tabela Dimensão (ex: dCalendario)</h3>
+        </div>
+      </div>
+      <div class="tutorial-body">
+        <p class="tutorial-context">As tabelas dimensão organizam o modelo em esquema estrela, permitindo Time Intelligence e filtros cruzados eficientes.</p>
+        <ol class="steps-list">
+          <li><span class="step-num">1</span><span class="step-text">No friso, separador <code>Modelação</code> → clicar <code>Nova Tabela</code>. A barra de fórmulas aparece.</span></li>
+          <li><span class="step-num">2</span><span class="step-text">Digitar a fórmula da tabela. Para o calendário: <code>dCalendario = CALENDARAUTO()</code>. Premir Enter. Uma tabela com apenas a coluna <em>Date</em> é criada automaticamente com base nas datas da tProjetos.</span></li>
+          <li><span class="step-num">3</span><span class="step-text">Adicionar colunas auxiliares via <code>Nova Coluna</code> (com a tabela dCalendario selecionada): <code>Ano = YEAR(dCalendario[Date])</code>, <code>Mes = MONTH(dCalendario[Date])</code>, <code>AnoMes = FORMAT(dCalendario[Date],"YYYY-MM")</code>, etc.</span></li>
+          <li><span class="step-num">4</span><span class="step-text">Ir à <code>Vista de Modelo</code> (ícone de diagrama na barra lateral). Arrastar a coluna <em>dCalendario[Date]</em> e largar sobre <em>tProjetos[Data_Inicio]</em> para criar a relação.</span></li>
+          <li><span class="step-num">5</span><span class="step-text">Confirmar as propriedades da relação: duplo clique na linha → Cardinalidade <em>Um para Muitos (1:*)</em>, Direção do Filtro <em>Único</em> (de dCalendario para tProjetos). Clicar OK.</span></li>
+          <li><span class="step-num">6</span><span class="step-text">Selecionar a tabela dCalendario → <code>Ferramentas de Tabela</code> → <code>Marcar como Tabela de Datas</code> → coluna <em>Date</em>. Isto ativa as funções Time Intelligence.</span></li>
+        </ol>
+        <div class="example-box">
+          <div class="ex-label">Colunas a adicionar ao dCalendario</div>
+          <p>Ano, Mes, AnoMes (YYYY-MM), Trimestre ("T" & ROUNDUP(MONTH/3,0)), NomeMes (FORMAT com "MMMM"), DiaSemana (WEEKDAY), Ano-Trimestre (para eixos de gráficos).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S7: CARTÃO KPI -->
+  <section id="s7">
+    <div class="section-label">Secção 7</div>
+    <h2>Como Adicionar um Cartão KPI</h2>
+
+    <div class="tutorial-box">
+      <div class="tutorial-header">
+        <div class="t-icon"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+        <div>
+          <h3 style="margin:0;font-size:.95rem">Adicionar um Cartão de Indicador (KPI Card)</h3>
+        </div>
+      </div>
+      <div class="tutorial-body">
+        <p class="tutorial-context">Os cartões exibem um único valor em destaque — ideal para KPIs no topo de cada página.</p>
+        <ol class="steps-list">
+          <li><span class="step-num">1</span><span class="step-text">Na tela da página desejada, clicar fora de qualquer visual. No painel <em>Visualizações</em> (lado direito), clicar no ícone <strong>Cartão</strong> (retângulo com o número "123").</span></li>
+          <li><span class="step-num">2</span><span class="step-text">Um cartão vazio aparece na tela. Arrastar a medida pretendida do painel <em>Campos</em> para o poço <strong>Campos</strong> no painel de visualizações.</span></li>
+          <li><span class="step-num">3</span><span class="step-text">Clicar no ícone de pincel (Formato) no painel Visualizações. Em <em>Valor do Texto</em>, ajustar o tamanho da fonte (ex: 28pt), cor (branco se fundo colorido, ou cor do tema) e família de fonte.</span></li>
+          <li><span class="step-num">4</span><span class="step-text">Em <em>Título</em>, ativar e digitar o nome descritivo do KPI (ex: "Total de Projetos"). Definir tamanho da fonte do título (ex: 11pt) e cor de fundo do título.</span></li>
+          <li><span class="step-num">5</span><span class="step-text">Para incluir variação vs período anterior, usar em vez disso o visual <strong>Cartão de KPI</strong> (ícone de seta): poço <em>Indicador</em> = medida atual, poço <em>Valor de Tendência</em> = medida do período anterior.</span></li>
+        </ol>
+        <div class="example-box">
+          <div class="ex-label">Exemplo — 5 Cartões na Página 1</div>
+          <p>Inserir 5 Cartões lado-a-lado no topo da página. Campos: [Total Projetos], [Orçamento Previsto Total], [Taxa de Execução Orçamental], [População Beneficiada Total], [% Conclusão]. Formatar com fundo ligeiramente colorido (ex: azul-marinho claro) e valor em branco.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S8: GRÁFICO -->
+  <section id="s8">
+    <div class="section-label">Secção 8</div>
+    <h2>Como Adicionar um Gráfico</h2>
+
+    <div class="tutorial-box">
+      <div class="tutorial-header">
+        <div class="t-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+        <div>
+          <h3 style="margin:0;font-size:.95rem">Adicionar e Configurar um Gráfico</h3>
+        </div>
+      </div>
+      <div class="tutorial-body">
+        <p class="tutorial-context">O Power BI oferece múltiplos tipos de gráfico. O processo de criação é sempre o mesmo — muda apenas o tipo escolhido e os poços disponíveis.</p>
+        <ol class="steps-list">
+          <li><span class="step-num">1</span><span class="step-text">No painel <em>Visualizações</em>, clicar no ícone do tipo de gráfico desejado. Um visual vazio aparece na tela.</span></li>
+          <li><span class="step-num">2</span><span class="step-text">Para gráficos de barras horizontais: arrastar o campo categórico (ex: <em>Provincia</em>) para o poço <strong>Eixo Y</strong>; arrastar a medida (ex: <em>[Orçamento Previsto Total]</em>) para o poço <strong>Eixo X (Valores)</strong>.</span></li>
+          <li><span class="step-num">3</span><span class="step-text">Opcional: arrastar um campo de categorização (ex: <em>Regiao</em>) para o poço <strong>Legenda</strong> para obter barras coloridas por grupo.</span></li>
+          <li><span class="step-num">4</span><span class="step-text">Ordenar o gráfico: clicar nos três pontos (...) no canto superior direito do visual → <code>Ordenar por</code> → escolher a medida → <code>Ordem Decrescente</code>.</span></li>
+          <li><span class="step-num">5</span><span class="step-text">Formatar (ícone de pincel): ativar <em>Etiquetas de Dados</em>, personalizar o <em>Título</em> do gráfico, ajustar <em>Cores de Dados</em> e remover linhas de grelha desnecessárias.</span></li>
+        </ol>
+
+        <h4 style="margin-top:18px;margin-bottom:8px">Tipos de gráfico e quando usar</h4>
+        <div class="graph-types">
+          <span class="g-pill"><strong>Barras horizontais</strong> — rankings por categoria</span>
+          <span class="g-pill"><strong>Colunas verticais</strong> — evolução temporal</span>
+          <span class="g-pill"><strong>Linha</strong> — tendências contínuas</span>
+          <span class="g-pill"><strong>Anel (Donut)</strong> — partes de um todo (&lt;6 fatias)</span>
+          <span class="g-pill"><strong>Treemap</strong> — hierarquia proporcional</span>
+          <span class="g-pill"><strong>Dispersão (Scatter)</strong> — correlação X vs Y</span>
+          <span class="g-pill"><strong>Matriz</strong> — cruzamento de duas dimensões</span>
+          <span class="g-pill"><strong>Gauge</strong> — progresso vs objetivo</span>
+          <span class="g-pill"><strong>Cascata</strong> — variações positivas e negativas</span>
+          <span class="g-pill"><strong>Funil</strong> — etapas sequenciais com redução</span>
+          <span class="g-pill"><strong>Combinado Linhas+Colunas</strong> — dois eixos Y</span>
+        </div>
+        <div class="example-box">
+          <div class="ex-label">Exemplo — Barras por Setor (Página 1)</div>
+          <p>Visual Gráfico de Barras → Eixo Y = <em>Setor</em> → Eixo X = <em>[Orçamento Previsto Total]</em> → Ordenar por valor decrescente → Ativar etiquetas de dados com formato de moeda AOA.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S9: SLICER -->
+  <section id="s9">
+    <div class="section-label">Secção 9</div>
+    <h2>Como Adicionar um Slicer</h2>
+
+    <div class="tutorial-box">
+      <div class="tutorial-header">
+        <div class="t-icon"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+        <div>
+          <h3 style="margin:0;font-size:.95rem">Adicionar e Configurar uma Segmentação de Dados</h3>
+        </div>
+      </div>
+      <div class="tutorial-body">
+        <p class="tutorial-context">Os slicers (segmentações) filtram todos os visuais da página. Colocar sempre no topo ou numa coluna lateral da página.</p>
+        <ol class="steps-list">
+          <li><span class="step-num">1</span><span class="step-text">No painel <em>Visualizações</em>, clicar no ícone <strong>Segmentação de Dados</strong> (funil com barras). Um slicer vazio aparece na tela.</span></li>
+          <li><span class="step-num">2</span><span class="step-text">Arrastar o campo pretendido (ex: <em>Provincia</em> da tabela tProjetos ou <em>Ano</em> da tabela dCalendario) para o poço <strong>Campo</strong>.</span></li>
+          <li><span class="step-num">3</span><span class="step-text">No painel Formato (pincel), secção <em>Slicer: Configurações</em> → <em>Estilo</em>: escolher entre Lista, Vertical, Horizontal ou <strong>Drop-down</strong> (recomendado para poupar espaço com muitos valores).</span></li>
+          <li><span class="step-num">4</span><span class="step-text">Em <em>Opções de Seleção</em>: ativar <em>Seleção Múltipla com Ctrl</em> ou adicionar o botão "Selecionar Tudo".</span></li>
+          <li><span class="step-num">5</span><span class="step-text">Para sincronizar o slicer com outras páginas: menu <code>Ver</code> → <code>Sincronizar Slicers</code>. No painel lateral, marcar as páginas onde o slicer deve actuar. Colunas: <em>Sincronizar</em> (filtra) e <em>Visível</em> (aparece na página).</span></li>
+        </ol>
+        <div class="example-box">
+          <div class="ex-label">Recomendação de layout</div>
+          <p>Na Página 1, colocar 4 slicers em linha no topo: Ano (estilo drop-down, campo = dCalendario[Ano]), Regiao (drop-down, campo = tProjetos[Regiao]), Setor (drop-down), Status_Projeto (drop-down). Altura ~36px cada, largura ~180px.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S10: MEDIDAS KPI -->
+  <section id="s10">
+    <div class="section-label">Apêndice DAX — Secção 10</div>
+    <h2>Medidas KPI (9)</h2>
+    <p>Criar estas medidas antes de construir qualquer visual. Todas criadas com clique direito em <strong>tProjetos → Nova Medida</strong>.</p>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Total Projetos]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Conta o número total de linhas na tabela tProjetos.</div>
+      <div class="dax-code"><span class="f">COUNTROWS</span>(tProjetos)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Total Projetos] = COUNTROWS(tProjetos)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Orçamento Previsto Total]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Soma do orçamento previsto em AOA. Formato: Moeda (AOA) sem decimais.</div>
+      <div class="dax-code"><span class="f">SUM</span>(tProjetos[Orcamento_Previsto_AOA])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Orçamento Previsto Total] = SUM(tProjetos[Orcamento_Previsto_AOA])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Orçamento Executado Total]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Soma do orçamento efetivamente executado em AOA.</div>
+      <div class="dax-code"><span class="f">SUM</span>(tProjetos[Orcamento_Executado_AOA])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Orçamento Executado Total] = SUM(tProjetos[Orcamento_Executado_AOA])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Saldo Orçamental]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Diferença entre previsto e executado (verba ainda por executar).</div>
+      <div class="dax-code">[Orçamento Previsto Total] - [Orçamento Executado Total]</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Saldo Orçamental] = [Orçamento Previsto Total] - [Orçamento Executado Total]"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Taxa de Execução Orçamental]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Percentagem executada do total previsto. Formato: Percentagem, 1 decimal.</div>
+      <div class="dax-code"><span class="f">DIVIDE</span>([Orçamento Executado Total], [Orçamento Previsto Total])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Taxa de Execução Orçamental] = DIVIDE([Orçamento Executado Total], [Orçamento Previsto Total])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[População Beneficiada Total]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Total de beneficiários cobertos pelos projetos no contexto filtrado.</div>
+      <div class="dax-code"><span class="f">SUM</span>(tProjetos[Populacao_Beneficiada])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[População Beneficiada Total] = SUM(tProjetos[Populacao_Beneficiada])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Área Total Intervencionada (ha)]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Soma total de hectares abrangidos pelos projetos.</div>
+      <div class="dax-code"><span class="f">SUM</span>(tProjetos[Area_Intervencao_ha])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Área Total Intervencionada (ha)] = SUM(tProjetos[Area_Intervencao_ha])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Custo Médio por Beneficiário]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Custo médio em AOA por cada beneficiário abrangido.</div>
+      <div class="dax-code"><span class="f">DIVIDE</span>([Orçamento Previsto Total], [População Beneficiada Total])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Custo Médio por Beneficiário] = DIVIDE([Orçamento Previsto Total], [População Beneficiada Total])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Beneficiários por Técnico]</span><span class="dax-category cat-kpi">KPI</span></div>
+      <div class="dax-desc">Rácio de beneficiários por técnico alocado aos projetos.</div>
+      <div class="dax-code"><span class="f">DIVIDE</span>([População Beneficiada Total], <span class="f">SUM</span>(tProjetos[Numero_Tecnicos]))</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Beneficiários por Técnico] = DIVIDE([População Beneficiada Total], SUM(tProjetos[Numero_Tecnicos]))"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S11: EXECUÇÃO E EFICIÊNCIA -->
+  <section id="s11">
+    <div class="section-label">Apêndice DAX — Secção 11</div>
+    <h2>Medidas — Execução e Eficiência (14)</h2>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Projetos Concluídos]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Conta projetos com status "Concluído".</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Total Projetos], tProjetos[Status_Projeto]=<span class="s">"Concluído"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='[Projetos Concluídos] = CALCULATE([Total Projetos], tProjetos[Status_Projeto]="Concluído")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Projetos Em Execução]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Conta projetos com status "Em Execução".</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Total Projetos], tProjetos[Status_Projeto]=<span class="s">"Em Execução"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='[Projetos Em Execução] = CALCULATE([Total Projetos], tProjetos[Status_Projeto]="Em Execução")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Projetos Planeados]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Projetos ainda em fase de planeamento.</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Total Projetos], tProjetos[Status_Projeto]=<span class="s">"Planeado"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='[Projetos Planeados] = CALCULATE([Total Projetos], tProjetos[Status_Projeto]="Planeado")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Projetos Cancelados]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Projetos com status "Cancelado".</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Total Projetos], tProjetos[Status_Projeto]=<span class="s">"Cancelado"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='[Projetos Cancelados] = CALCULATE([Total Projetos], tProjetos[Status_Projeto]="Cancelado")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[% Conclusão]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Percentagem de projetos concluídos face ao total. Formato: Percentagem.</div>
+      <div class="dax-code"><span class="f">DIVIDE</span>([Projetos Concluídos], [Total Projetos])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[% Conclusão] = DIVIDE([Projetos Concluídos], [Total Projetos])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Taxa de Cancelamento]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Rácio de cancelamento. Alerta se superior a 5%.</div>
+      <div class="dax-code"><span class="f">DIVIDE</span>([Projetos Cancelados], [Total Projetos])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Taxa de Cancelamento] = DIVIDE([Projetos Cancelados], [Total Projetos])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Prazo Médio]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Média do prazo planeado em dias.</div>
+      <div class="dax-code"><span class="f">AVERAGE</span>(tProjetos[Prazo_Execucao_Dias])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Prazo Médio] = AVERAGE(tProjetos[Prazo_Execucao_Dias])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Duração Média (dias)]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Média da duração real em dias (inclui projetos concluídos).</div>
+      <div class="dax-code"><span class="f">AVERAGE</span>(tProjetos[Duracao_Real_Dias])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Duração Média (dias)] = AVERAGE(tProjetos[Duracao_Real_Dias])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Desvio Médio de Prazo (dias)]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Média dos desvios de prazo. Valores positivos = atraso, negativos = antecipação.</div>
+      <div class="dax-code"><span class="f">AVERAGE</span>(tProjetos[Desvio_Prazo_Dias])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Desvio Médio de Prazo (dias)] = AVERAGE(tProjetos[Desvio_Prazo_Dias])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Projetos em Atraso]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Projetos com desvio de prazo positivo (ou seja, atrasados face ao previsto).</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Total Projetos], tProjetos[Desvio_Prazo_Dias]><span class="n">0</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Projetos em Atraso] = CALCULATE([Total Projetos], tProjetos[Desvio_Prazo_Dias]>0)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[% Projetos em Atraso]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Percentagem de projetos em atraso. KPI de alerta se &gt; 20%.</div>
+      <div class="dax-code"><span class="f">DIVIDE</span>([Projetos em Atraso], [Total Projetos])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[% Projetos em Atraso] = DIVIDE([Projetos em Atraso], [Total Projetos])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Projetos Críticos Pendentes]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Projetos de prioridade Crítica que ainda não estão concluídos.</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Total Projetos],
+    tProjetos[Prioridade]=<span class="s">"Crítica"</span>,
+    tProjetos[Status_Projeto] <span class="k">IN</span> {<span class="s">"Planeado"</span>, <span class="s">"Em Execução"</span>})</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='[Projetos Críticos Pendentes] = CALCULATE([Total Projetos], tProjetos[Prioridade]="Crítica", tProjetos[Status_Projeto] IN {"Planeado","Em Execução"})'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Províncias Ativas]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Número de províncias distintas com projetos no contexto filtrado.</div>
+      <div class="dax-code"><span class="f">DISTINCTCOUNT</span>(tProjetos[Provincia])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Províncias Ativas] = DISTINCTCOUNT(tProjetos[Provincia])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Equipas Ativas]</span><span class="dax-category cat-exec">Execução</span></div>
+      <div class="dax-desc">Número de equipas distintas com projetos atribuídos.</div>
+      <div class="dax-code"><span class="f">DISTINCTCOUNT</span>(tProjetos[Equipa_Responsavel])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Equipas Ativas] = DISTINCTCOUNT(tProjetos[Equipa_Responsavel])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S12: TIME INTELLIGENCE -->
+  <section id="s12">
+    <div class="section-label">Apêndice DAX — Secção 12</div>
+    <h2>Medidas — Time Intelligence (6)</h2>
+    <div class="info-box">
+      <p><strong>Pré-requisito:</strong> A tabela <strong>dCalendario</strong> deve estar criada e marcada como Tabela de Datas antes de usar estas medidas. A relação dCalendario[Date] → tProjetos[Data_Inicio] deve estar ativa.</p>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Orçamento YTD]</span><span class="dax-category cat-time">Time Intel.</span></div>
+      <div class="dax-desc">Acumulado do orçamento desde o início do ano até à data atual.</div>
+      <div class="dax-code"><span class="f">TOTALYTD</span>([Orçamento Previsto Total], dCalendario[Date])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Orçamento YTD] = TOTALYTD([Orçamento Previsto Total], dCalendario[Date])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Orçamento Ano Anterior]</span><span class="dax-category cat-time">Time Intel.</span></div>
+      <div class="dax-desc">Orçamento do mesmo período no ano anterior (comparação YoY).</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Orçamento Previsto Total],
+    <span class="f">SAMEPERIODLASTYEAR</span>(dCalendario[Date]))</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Orçamento Ano Anterior] = CALCULATE([Orçamento Previsto Total], SAMEPERIODLASTYEAR(dCalendario[Date]))"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[% Crescimento YoY]</span><span class="dax-category cat-time">Time Intel.</span></div>
+      <div class="dax-desc">Variação percentual do orçamento face ao ano anterior.</div>
+      <div class="dax-code"><span class="f">DIVIDE</span>(
+    [Orçamento Previsto Total] - [Orçamento Ano Anterior],
+    [Orçamento Ano Anterior])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[% Crescimento YoY] = DIVIDE([Orçamento Previsto Total] - [Orçamento Ano Anterior], [Orçamento Ano Anterior])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Projetos Móvel 12 Meses]</span><span class="dax-category cat-time">Time Intel.</span></div>
+      <div class="dax-desc">Total de projetos nos últimos 12 meses a partir da data máxima do calendário.</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Total Projetos],
+    <span class="f">DATESINPERIOD</span>(dCalendario[Date],
+        <span class="f">MAX</span>(dCalendario[Date]), -<span class="n">12</span>, <span class="k">MONTH</span>))</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Projetos Móvel 12 Meses] = CALCULATE([Total Projetos], DATESINPERIOD(dCalendario[Date], MAX(dCalendario[Date]), -12, MONTH))"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Projetos Iniciados no Trimestre]</span><span class="dax-category cat-time">Time Intel.</span></div>
+      <div class="dax-desc">Total de projetos iniciados desde o início do trimestre atual.</div>
+      <div class="dax-code"><span class="f">CALCULATE</span>([Total Projetos],
+    <span class="f">DATESQTD</span>(dCalendario[Date]))</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Projetos Iniciados no Trimestre] = CALCULATE([Total Projetos], DATESQTD(dCalendario[Date]))"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">[Orçamento Médio Mensal]</span><span class="dax-category cat-time">Time Intel.</span></div>
+      <div class="dax-desc">Orçamento médio distribuído por mês com base nos meses distintos presentes.</div>
+      <div class="dax-code"><span class="f">DIVIDE</span>([Orçamento Previsto Total],
+    <span class="f">DISTINCTCOUNT</span>(dCalendario[AnoMes]))</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="[Orçamento Médio Mensal] = DIVIDE([Orçamento Previsto Total], DISTINCTCOUNT(dCalendario[AnoMes]))"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S13: COLUNAS CALCULADAS -->
+  <section id="s13">
+    <div class="section-label">Apêndice DAX — Secção 13</div>
+    <h2>Colunas Calculadas em tProjetos (9)</h2>
+    <p>Criar via <strong>Vista de Dados → selecionar tProjetos → Ferramentas de Tabela → Nova Coluna</strong>.</p>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">Ano_Inicio</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Extrai o ano de início do projeto. Usar no eixo X de gráficos temporais.</div>
+      <div class="dax-code"><span class="f">YEAR</span>(tProjetos[Data_Inicio])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="Ano_Inicio = YEAR(tProjetos[Data_Inicio])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">Mes_Inicio</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Número do mês (1–12). Usar com "Ordenar por Coluna" em NomeMes.</div>
+      <div class="dax-code"><span class="f">MONTH</span>(tProjetos[Data_Inicio])</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy="Mes_Inicio = MONTH(tProjetos[Data_Inicio])"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">Trimestre_Inicio</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Trimestre no formato "T1", "T2", "T3" ou "T4".</div>
+      <div class="dax-code"><span class="s">"T"</span> & <span class="f">ROUNDUP</span>(<span class="f">MONTH</span>(tProjetos[Data_Inicio])/<span class="n">3</span>, <span class="n">0</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='Trimestre_Inicio = "T" & ROUNDUP(MONTH(tProjetos[Data_Inicio])/3, 0)'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">AnoMes</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Período no formato "YYYY-MM" — ordenável cronologicamente como texto.</div>
+      <div class="dax-code"><span class="f">FORMAT</span>(tProjetos[Data_Inicio], <span class="s">"YYYY-MM"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='AnoMes = FORMAT(tProjetos[Data_Inicio], "YYYY-MM")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">Regiao</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Agrupa as 18 províncias em 5 regiões geográficas: Norte, Litoral, Leste, Centro e Sul.</div>
+      <div class="dax-code"><span class="f">SWITCH</span>(<span class="k">TRUE</span>(),
+    tProjetos[Provincia] <span class="k">IN</span> {<span class="s">"Cabinda"</span>, <span class="s">"Zaire"</span>, <span class="s">"Uíge"</span>},             <span class="s">"Norte"</span>,
+    tProjetos[Provincia] <span class="k">IN</span> {<span class="s">"Luanda"</span>, <span class="s">"Bengo"</span>, <span class="s">"Cuanza Norte"</span>, <span class="s">"Cuanza Sul"</span>}, <span class="s">"Litoral"</span>,
+    tProjetos[Provincia] <span class="k">IN</span> {<span class="s">"Malanje"</span>, <span class="s">"Lunda Norte"</span>, <span class="s">"Lunda Sul"</span>},      <span class="s">"Leste"</span>,
+    tProjetos[Provincia] <span class="k">IN</span> {<span class="s">"Benguela"</span>, <span class="s">"Huambo"</span>, <span class="s">"Bié"</span>},              <span class="s">"Centro"</span>,
+    <span class="s">"Sul"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='Regiao = SWITCH(TRUE(), tProjetos[Provincia] IN {"Cabinda","Zaire","Uíge"}, "Norte", tProjetos[Provincia] IN {"Luanda","Bengo","Cuanza Norte","Cuanza Sul"}, "Litoral", tProjetos[Provincia] IN {"Malanje","Lunda Norte","Lunda Sul"}, "Leste", tProjetos[Provincia] IN {"Benguela","Huambo","Bié"}, "Centro", "Sul")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">Faixa_Orcamento</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Classifica o projeto por dimensão orçamental: Pequeno (&lt;5M), Médio (5–10M), Grande (&gt;10M AOA).</div>
+      <div class="dax-code"><span class="f">SWITCH</span>(<span class="k">TRUE</span>(),
+    tProjetos[Orcamento_Previsto_AOA] < <span class="n">5000000</span>,  <span class="s">"Pequeno"</span>,
+    tProjetos[Orcamento_Previsto_AOA] < <span class="n">10000000</span>, <span class="s">"Médio"</span>,
+    <span class="s">"Grande"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='Faixa_Orcamento = SWITCH(TRUE(), tProjetos[Orcamento_Previsto_AOA]<5000000, "Pequeno", tProjetos[Orcamento_Previsto_AOA]<10000000, "Médio", "Grande")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">Faixa_Beneficiarios</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Alcance social do projeto: Local (&lt;5 mil), Regional (5–15 mil), Massivo (&gt;15 mil beneficiários).</div>
+      <div class="dax-code"><span class="f">SWITCH</span>(<span class="k">TRUE</span>(),
+    tProjetos[Populacao_Beneficiada] < <span class="n">5000</span>,  <span class="s">"Local"</span>,
+    tProjetos[Populacao_Beneficiada] < <span class="n">15000</span>, <span class="s">"Regional"</span>,
+    <span class="s">"Massivo"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='Faixa_Beneficiarios = SWITCH(TRUE(), tProjetos[Populacao_Beneficiada]<5000, "Local", tProjetos[Populacao_Beneficiada]<15000, "Regional", "Massivo")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">Esta_Atrasado</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Indicador binário de atraso. Usar como slicer "Sim / Não" na Página 4.</div>
+      <div class="dax-code"><span class="k">IF</span>(tProjetos[Desvio_Prazo_Dias] > <span class="n">0</span>, <span class="s">"Sim"</span>, <span class="s">"Não"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='Esta_Atrasado = IF(tProjetos[Desvio_Prazo_Dias]>0, "Sim", "Não")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+
+    <div class="dax-block">
+      <div class="dax-header"><span class="dax-name">Eficiencia_Categoria</span><span class="dax-category cat-col">Coluna Calc.</span></div>
+      <div class="dax-desc">Classifica a eficiência pelo custo por beneficiário: Alta (&lt;1.000 AOA), Média (1–5 mil), Baixa (&gt;5.000 AOA).</div>
+      <div class="dax-code"><span class="f">SWITCH</span>(<span class="k">TRUE</span>(),
+    tProjetos[Custo_Por_Beneficiario] < <span class="n">1000</span>, <span class="s">"Alta"</span>,
+    tProjetos[Custo_Por_Beneficiario] < <span class="n">5000</span>, <span class="s">"Média"</span>,
+    <span class="s">"Baixa"</span>)</div>
+      <div class="dax-footer"><button class="copy-btn" data-copy='Eficiencia_Categoria = SWITCH(TRUE(), tProjetos[Custo_Por_Beneficiario]<1000, "Alta", tProjetos[Custo_Por_Beneficiario]<5000, "Média", "Baixa")'><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar</button></div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S14: TABELAS DIMENSÃO -->
+  <section id="s14">
+    <div class="section-label">Secção 14</div>
+    <h2>Tabelas Dimensão Recomendadas (5)</h2>
+    <p>Criar estas tabelas via <strong>Modelação → Nova Tabela</strong> e criar as relações na <strong>Vista de Modelo</strong>.</p>
+
+    <div class="dim-card">
+      <div class="dim-header"><span class="dim-name">dCalendario</span><span class="dim-rel">1:N → tProjetos[Data_Inicio]</span></div>
+      <div class="dim-body">
+        <p>Tabela de datas automática. Marcar como Tabela de Datas após criar.</p>
+        <p><code>dCalendario = CALENDARAUTO()</code></p>
+        <p>Adicionar as colunas: <code>Ano = YEAR([Date])</code> · <code>Mes = MONTH([Date])</code> · <code>AnoMes = FORMAT([Date],"YYYY-MM")</code> · <code>Trimestre = "T" & ROUNDUP(MONTH([Date])/3,0)</code> · <code>NomeMes = FORMAT([Date],"MMMM")</code> · <code>DiaSemana = WEEKDAY([Date],2)</code> · <code>AnoTrimestre = YEAR([Date]) & " " & "T" & ROUNDUP(MONTH([Date])/3,0)</code></p>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-header"><span class="dim-name">dProvincia</span><span class="dim-rel">1:N → tProjetos[Provincia]</span></div>
+      <div class="dim-body">
+        <p>Lista distinta das 18 províncias com a região correspondente.</p>
+        <p><code>dProvincia = SUMMARIZE(tProjetos, tProjetos[Provincia])</code></p>
+        <p>Adicionar coluna: <code>Regiao = SWITCH(TRUE(), ...)</code> — mesma lógica da coluna calculada Regiao em tProjetos.</p>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-header"><span class="dim-name">dSetor</span><span class="dim-rel">1:N → tProjetos[Setor]</span></div>
+      <div class="dim-body">
+        <p>Lista dos setores únicos presentes na base. Útil para slicers e formatação condicional por setor.</p>
+        <p><code>dSetor = DISTINCT(tProjetos[Setor])</code></p>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-header"><span class="dim-name">dStatus</span><span class="dim-rel">1:N → tProjetos[Status_Projeto]</span></div>
+      <div class="dim-body">
+        <p>Tabela com 4 valores e coluna de ordenação para controlar a sequência lógica nos visuais.</p>
+        <p><code>dStatus = DATATABLE("Status", STRING, "Ordem", INTEGER, {{"Planeado",1},{"Em Execução",2},{"Concluído",3},{"Cancelado",4}})</code></p>
+        <p>Definir <code>Ordenar por Coluna</code> em <em>Status</em> usando a coluna <em>Ordem</em>.</p>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-header"><span class="dim-name">dPrioridade</span><span class="dim-rel">1:N → tProjetos[Prioridade]</span></div>
+      <div class="dim-body">
+        <p>Tabela com as 4 prioridades e coluna de ordenação (urgência decrescente).</p>
+        <p><code>dPrioridade = DATATABLE("Prioridade", STRING, "Ordem", INTEGER, {{"Crítica",1},{"Alta",2},{"Média",3},{"Baixa",4}})</code></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S15: PÁGINA 1 -->
+  <section id="s15">
+    <div class="section-label">Página 1</div>
+    <h2>Visão Executiva</h2>
+
+    <div class="page-card">
+      <div class="page-card-header" style="background:var(--p1)">
+        <h3>Página 1 — Visão Executiva</h3>
+        <p class="page-desc">Dashboard de entrada com os principais indicadores, distribuição por província, setor e status, e evolução temporal do portfólio.</p>
+        <span class="page-num">P1</span>
+      </div>
+      <div class="page-card-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Visual</th><th>Como construir (campos + passos)</th><th>O que mostra</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>5 Cartões KPI</strong><br><small>Visual: Cartão</small></td>
+                <td>Inserir 5 visuais Cartão no topo da página. Campos: <code>[Total Projetos]</code>, <code>[Orçamento Previsto Total]</code>, <code>[Taxa de Execução Orçamental]</code>, <code>[População Beneficiada Total]</code>, <code>[% Conclusão]</code>. Formatar cada um com título descritivo (11pt) e valor em destaque (28pt). Usar fundo #EBF3FB para distinguir do branco da tela.</td>
+                <td>Leitura imediata dos 5 KPIs mais críticos do portfólio.</td>
+              </tr>
+              <tr>
+                <td><strong>Barras por Província</strong><br><small>Visual: Gráfico de Barras</small></td>
+                <td>Eixo Y = <code>tProjetos[Provincia]</code> → Eixo X (Valores) = <code>[Orçamento Previsto Total]</code> → Legenda = <code>tProjetos[Regiao]</code>. Ordenar descendente por valor. Ativar etiquetas de dados.</td>
+                <td>Ranking provincial por investimento, agrupado por região geográfica.</td>
+              </tr>
+              <tr>
+                <td><strong>Donut por Status</strong><br><small>Visual: Anel</small></td>
+                <td>Legenda = <code>tProjetos[Status_Projeto]</code> → Valores = <code>[Total Projetos]</code>. No painel Formato → Cores de Dados: Planeado = #1F4E79, Em Execução = #2E7D32, Concluído = #546E7A, Cancelado = #C62828. Ativar etiquetas de detalhe com percentagem.</td>
+                <td>Distribuição do portfólio por estado de execução.</td>
+              </tr>
+              <tr>
+                <td><strong>Barras por Setor</strong><br><small>Visual: Gráfico de Barras</small></td>
+                <td>Eixo Y = <code>tProjetos[Setor]</code> → Eixo X = <code>[Orçamento Previsto Total]</code>. Ordenar descendente. Aplicar cor única por barra (Format → Cores de Dados → ativar "Mostrar tudo").</td>
+                <td>Peso orçamental de cada setor económico/social.</td>
+              </tr>
+              <tr>
+                <td><strong>Linha Temporal</strong><br><small>Visual: Linhas e Colunas</small></td>
+                <td>Eixo X = <code>dCalendario[AnoMes]</code> → Valores de Coluna = <code>[Orçamento Previsto Total]</code> → Linha = <code>[Total Projetos]</code> (eixo Y secundário). Ativar ambos os eixos Y com etiquetas distintas.</td>
+                <td>Evolução mensal do orçamento (colunas) vs número de projetos (linha).</td>
+              </tr>
+              <tr>
+                <td><strong>Slicers (4)</strong><br><small>Visual: Segmentação</small></td>
+                <td>Criar 4 slicers em linha no topo: <code>dCalendario[Ano]</code> (dropdown), <code>tProjetos[Regiao]</code> (dropdown), <code>tProjetos[Setor]</code> (dropdown), <code>tProjetos[Status_Projeto]</code> (dropdown). Sincronizar Ano com as outras páginas.</td>
+                <td>Filtros globais da página para análise interativa.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="meta-row">
+          <div class="meta-box">
+            <div class="meta-label">Medidas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">[Total Projetos]</span>
+              <span class="meta-tag">[Orçamento Previsto Total]</span>
+              <span class="meta-tag">[Taxa de Execução Orçamental]</span>
+              <span class="meta-tag">[População Beneficiada Total]</span>
+              <span class="meta-tag">[% Conclusão]</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Colunas calculadas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">Regiao</span>
+              <span class="meta-tag">AnoMes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S16: PÁGINA 2 -->
+  <section id="s16">
+    <div class="section-label">Página 2</div>
+    <h2>Análise Financeira</h2>
+
+    <div class="page-card">
+      <div class="page-card-header" style="background:var(--p2)">
+        <h3>Página 2 — Análise Financeira</h3>
+        <p class="page-desc">Detalhe do orçamento previsto vs executado, distribuição por fonte de financiamento e setor, e ranking dos maiores projetos.</p>
+        <span class="page-num">P2</span>
+      </div>
+      <div class="page-card-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Visual</th><th>Como construir (campos + passos)</th><th>O que mostra</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>4 Cartões KPI</strong><br><small>Visual: Cartão</small></td>
+                <td>Campos: <code>[Orçamento Previsto Total]</code>, <code>[Orçamento Executado Total]</code>, <code>[Saldo Orçamental]</code>, <code>[Taxa de Execução Orçamental]</code>. Formatar Saldo em vermelho se negativo (formatação condicional no cartão).</td>
+                <td>Leitura rápida da situação financeira do portfólio.</td>
+              </tr>
+              <tr>
+                <td><strong>Gráfico Cascata</strong><br><small>Visual: Cascata</small></td>
+                <td>No painel Visualizações, clicar no ícone Cascata (waterfall). Categoria = <code>tProjetos[Status_Projeto]</code> → Valores = <code>[Orçamento Previsto Total]</code>. Cores: colunas positivas = verde, negativas = vermelho.</td>
+                <td>Decomposição do orçamento por status — visualiza contribuição de cada estado.</td>
+              </tr>
+              <tr>
+                <td><strong>Treemap por Fonte</strong><br><small>Visual: Mapa em Árvore</small></td>
+                <td>Grupo = <code>tProjetos[Fonte_Financiamento]</code> → Valores = <code>[Orçamento Previsto Total]</code>. Ativar etiquetas com valor e percentagem. Ajustar cores por fonte.</td>
+                <td>Peso proporcional de cada fonte de financiamento no total orçamental.</td>
+              </tr>
+              <tr>
+                <td><strong>Barras 100% Empilhadas</strong><br><small>Visual: Barras Empilhadas 100%</small></td>
+                <td>Eixo Y = <code>tProjetos[Setor]</code> → Valores = <code>[Orçamento Executado Total]</code> + <code>[Saldo Orçamental]</code>. A soma dos dois cobre 100% do previsto. Executado = verde, Saldo = cinzento claro.</td>
+                <td>Taxa de execução relativa por setor — permite comparar setores independentemente da escala.</td>
+              </tr>
+              <tr>
+                <td><strong>Medidor (Gauge)</strong><br><small>Visual: Medidor</small></td>
+                <td>Valor = <code>[Taxa de Execução Orçamental]</code> → Valor Alvo = 0,90 (digitar em "Valor Máximo"). Mínimo = 0, Máximo = 1. Cor da agulha: verde se ≥ 0,9, vermelho se &lt; 0,6.</td>
+                <td>Progresso global da execução financeira face ao objetivo de 90%.</td>
+              </tr>
+              <tr>
+                <td><strong>Tabela Top 10</strong><br><small>Visual: Tabela</small></td>
+                <td>Adicionar visual Tabela → Colunas = <code>ID_Projeto</code>, <code>Provincia</code>, <code>Tipo_Projeto</code>, <code>[Orçamento Previsto Total]</code>. Filtro de Visual: campo = <code>[Orçamento Previsto Total]</code>, tipo = "N Principais", N = 10, Campo por = <code>[Orçamento Previsto Total]</code>.</td>
+                <td>Os 10 projetos com maior orçamento previsto.</td>
+              </tr>
+              <tr>
+                <td><strong>Slicers (4)</strong><br><small>Visual: Segmentação</small></td>
+                <td>Campos: <code>tProjetos[Fonte_Financiamento]</code>, <code>tProjetos[Tipo_Projeto]</code>, <code>tProjetos[Faixa_Orcamento]</code>, <code>dCalendario[Ano]</code>. Estilo dropdown. Sincronizar Ano com páginas 1, 5 e 6.</td>
+                <td>Filtros especializados para análise financeira.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="meta-row">
+          <div class="meta-box">
+            <div class="meta-label">Medidas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">[Orçamento Previsto Total]</span>
+              <span class="meta-tag">[Orçamento Executado Total]</span>
+              <span class="meta-tag">[Saldo Orçamental]</span>
+              <span class="meta-tag">[Taxa de Execução Orçamental]</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Colunas calculadas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">Faixa_Orcamento</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S17: PÁGINA 3 -->
+  <section id="s17">
+    <div class="section-label">Página 3</div>
+    <h2>Análise Geográfica</h2>
+
+    <div class="page-card">
+      <div class="page-card-header" style="background:var(--p3)">
+        <h3>Página 3 — Análise Geográfica</h3>
+        <p class="page-desc">Distribuição territorial dos projetos e investimentos sem uso de mapas — gráficos de barras, matrizes e heatmaps substituem os visuais geográficos.</p>
+        <span class="page-num">P3</span>
+      </div>
+      <div class="page-card-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Visual</th><th>Como construir (campos + passos)</th><th>O que mostra</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Barras Agrupadas por Província</strong><br><small>Visual: Gráfico de Barras Agrupadas</small></td>
+                <td>Eixo Y = <code>tProjetos[Provincia]</code> → Valores = <code>[Orçamento Previsto Total]</code> → Legenda = <code>tProjetos[Regiao]</code>. Ordenar por valor descendente. Ativar etiquetas. Paleta de 5 cores por região.</td>
+                <td>Ranking das 18 províncias por investimento, com destaque regional.</td>
+              </tr>
+              <tr>
+                <td><strong>5 Cartões por Região</strong><br><small>Visual: Cartão × 5</small></td>
+                <td>Criar 5 visuais Cartão com <code>[Orçamento Previsto Total]</code>. Em cada um: clicar → Filtros no visual → adicionar filtro em <code>Regiao</code> = "Norte" / "Litoral" / "Centro" / "Leste" / "Sul". Título = nome da região. Organizar numa linha horizontal.</td>
+                <td>Orçamento total de cada uma das 5 regiões geográficas.</td>
+              </tr>
+              <tr>
+                <td><strong>Matriz Província × Setor</strong><br><small>Visual: Matriz</small></td>
+                <td>Linhas = <code>tProjetos[Provincia]</code> → Colunas = <code>tProjetos[Setor]</code> → Valores = <code>[Orçamento Previsto Total]</code>. Formato → Formatação Condicional → Cor de Fundo → Escala de cores (branco → azul). Ativar totais de linha e coluna.</td>
+                <td>Cruzamento completo de provincias com setores — identifica lacunas e concentrações.</td>
+              </tr>
+              <tr>
+                <td><strong>Top 10 Municípios</strong><br><small>Visual: Gráfico de Barras</small></td>
+                <td>Eixo Y = <code>tProjetos[Municipio]</code> → Eixo X = <code>[Orçamento Previsto Total]</code>. Filtro de visual → Top N = 10 por <code>[Orçamento Previsto Total]</code>. Ordenar descendente. Etiquetas de dados.</td>
+                <td>Os 10 municípios com maior investimento concentrado.</td>
+              </tr>
+              <tr>
+                <td><strong>Heatmap Província × Status</strong><br><small>Visual: Matriz</small></td>
+                <td>Linhas = <code>tProjetos[Provincia]</code> → Colunas = <code>dStatus[Status]</code> (usar dStatus para ordenar corretamente) → Valores = <code>[Total Projetos]</code>. Formatação Condicional → Cor de Fundo em Valores → Escala de cores: branco (0) → laranja → vermelho (máx).</td>
+                <td>Concentração de projetos por estado em cada província — identifica províncias com muitos projetos pendentes.</td>
+              </tr>
+              <tr>
+                <td><strong>Slicers (4)</strong><br><small>Visual: Segmentação</small></td>
+                <td>Campos: <code>tProjetos[Regiao]</code>, <code>tProjetos[Provincia]</code>, <code>tProjetos[Municipio]</code>, <code>tProjetos[Setor]</code>. Regiao em lista (5 valores), restantes dropdown. Garantir que Provincia fica condicionado a Regiao.</td>
+                <td>Filtros hierárquicos geográficos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="meta-row">
+          <div class="meta-box">
+            <div class="meta-label">Medidas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">[Orçamento Previsto Total]</span>
+              <span class="meta-tag">[Total Projetos]</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Colunas calculadas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">Regiao</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S18: PÁGINA 4 -->
+  <section id="s18">
+    <div class="section-label">Página 4</div>
+    <h2>Execução e Prazo</h2>
+
+    <div class="page-card">
+      <div class="page-card-header" style="background:var(--p4)">
+        <h3>Página 4 — Execução e Prazo</h3>
+        <p class="page-desc">Monitorização de desvios de prazo, prioridades em risco e performance por equipa. Identificação dos projetos mais críticos pendentes.</p>
+        <span class="page-num">P4</span>
+      </div>
+      <div class="page-card-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Visual</th><th>Como construir (campos + passos)</th><th>O que mostra</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>5 Cartões KPI</strong><br><small>Visual: Cartão</small></td>
+                <td>Campos: <code>[Prazo Médio]</code>, <code>[Duração Média (dias)]</code>, <code>[Desvio Médio de Prazo (dias)]</code>, <code>[Projetos em Atraso]</code>, <code>[% Projetos em Atraso]</code>. O cartão de Desvio Médio com formatação condicional: vermelho se &gt;0, verde se ≤0.</td>
+                <td>Panorama rápido da situação de prazos no portfólio.</td>
+              </tr>
+              <tr>
+                <td><strong>Gantt Simplificado</strong><br><small>Visual: Barras Empilhadas</small></td>
+                <td>Usar visual Gráfico de Barras Empilhadas. Eixo Y = <code>ID_Projeto</code> (Top 20 por <code>[Desvio Médio de Prazo]</code>) → Valores = <code>Prazo_Execucao_Dias</code> (transparente/branco como espaço) + <code>Duracao_Real_Dias</code> (colorida por status). Cor = <code>Status_Projeto</code>. Alternativa: importar visual Gantt do AppSource (pesquisar "Gantt Chart by MAQ").</td>
+                <td>Cronograma comparativo dos 20 projetos com maior desvio.</td>
+              </tr>
+              <tr>
+                <td><strong>Donut Prioridade</strong><br><small>Visual: Anel</small></td>
+                <td>Legenda = <code>dPrioridade[Prioridade]</code> → Valores = <code>[Total Projetos]</code>. Cores fixas: Crítica = #B71C1C, Alta = #E65100, Média = #2E7D32, Baixa = #546E7A.</td>
+                <td>Distribuição do portfólio por nível de prioridade.</td>
+              </tr>
+              <tr>
+                <td><strong>Scatter Prazo × Desvio</strong><br><small>Visual: Dispersão</small></td>
+                <td>Eixo X = <code>tProjetos[Prazo_Execucao_Dias]</code> → Eixo Y = <code>tProjetos[Desvio_Prazo_Dias]</code> → Legenda = <code>tProjetos[Status_Projeto]</code> → Detalhes = <code>tProjetos[ID_Projeto]</code>. Adicionar linha de referência Y=0 em Formato → Linha de Referência.</td>
+                <td>Relação entre prazo planeado e desvio real — identifica padrões de atraso sistemático.</td>
+              </tr>
+              <tr>
+                <td><strong>Combinado por Equipa</strong><br><small>Visual: Linhas e Colunas</small></td>
+                <td>Eixo X = <code>tProjetos[Equipa_Responsavel]</code> → Valores de Coluna = <code>[Total Projetos]</code> → Linha = <code>[Desvio Médio de Prazo (dias)]</code> (eixo Y secundário). Linha em vermelho.</td>
+                <td>Volume de projetos por equipa vs desvio médio de prazo — identifica equipas sobrecarregadas.</td>
+              </tr>
+              <tr>
+                <td><strong>Tabela Críticos Pendentes</strong><br><small>Visual: Tabela</small></td>
+                <td>Adicionar Tabela com colunas: <code>ID_Projeto</code>, <code>Provincia</code>, <code>Equipa_Responsavel</code>, <code>Data_Inicio</code>. Filtro de visual: <code>tProjetos[Prioridade]</code> = "Crítica" E <code>tProjetos[Status_Projeto]</code> IN {"Planeado","Em Execução"}. Ordenar por <code>Data_Inicio</code> ascendente.</td>
+                <td>Lista de projetos críticos ainda por concluir — requer ação imediata.</td>
+              </tr>
+              <tr>
+                <td><strong>Slicers (4)</strong><br><small>Visual: Segmentação</small></td>
+                <td>Campos: <code>tProjetos[Equipa_Responsavel]</code>, <code>tProjetos[Status_Projeto]</code>, <code>tProjetos[Prioridade]</code>, <code>tProjetos[Esta_Atrasado]</code>. Esta_Atrasado em lista vertical (2 valores: Sim / Não).</td>
+                <td>Filtros especializados para análise de execução.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="meta-row">
+          <div class="meta-box">
+            <div class="meta-label">Medidas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">[Prazo Médio]</span>
+              <span class="meta-tag">[Duração Média (dias)]</span>
+              <span class="meta-tag">[Desvio Médio de Prazo (dias)]</span>
+              <span class="meta-tag">[Projetos em Atraso]</span>
+              <span class="meta-tag">[% Projetos em Atraso]</span>
+              <span class="meta-tag">[Total Projetos]</span>
+              <span class="meta-tag">[Projetos Críticos Pendentes]</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Colunas calculadas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">Esta_Atrasado</span>
+              <span class="meta-tag">Duracao_Real_Dias</span>
+              <span class="meta-tag">Desvio_Prazo_Dias</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S19: PÁGINA 5 -->
+  <section id="s19">
+    <div class="section-label">Página 5</div>
+    <h2>Impacto Social</h2>
+
+    <div class="page-card">
+      <div class="page-card-header" style="background:var(--p5)">
+        <h3>Página 5 — Impacto Social</h3>
+        <p class="page-desc">Análise da população beneficiada, custo por beneficiário, eficiência por tipo de projeto e setor. Foco no retorno social do investimento.</p>
+        <span class="page-num">P5</span>
+      </div>
+      <div class="page-card-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Visual</th><th>Como construir (campos + passos)</th><th>O que mostra</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>4 Cartões KPI</strong><br><small>Visual: Cartão</small></td>
+                <td>Campos: <code>[População Beneficiada Total]</code>, <code>[Custo Médio por Beneficiário]</code>, <code>[Beneficiários por Técnico]</code>, <code>[Área Total Intervencionada (ha)]</code>. Formato: inteiro para população e beneficiários/técnico, moeda para custo.</td>
+                <td>Indicadores-chave de impacto e eficiência social.</td>
+              </tr>
+              <tr>
+                <td><strong>Barras por Província (Alcance)</strong><br><small>Visual: Gráfico de Barras</small></td>
+                <td>Eixo Y = <code>tProjetos[Provincia]</code> → Eixo X = <code>[População Beneficiada Total]</code>. Ordenar descendente. Para cores por custo: Formato → Cores de Dados → Formatação Condicional → regras: Custo_Por_Beneficiario &lt; 1000 = verde, &lt; 5000 = laranja, &gt; 5000 = vermelho.</td>
+                <td>Alcance social por província — cor indica eficiência de custo.</td>
+              </tr>
+              <tr>
+                <td><strong>Treemap por Setor</strong><br><small>Visual: Mapa em Árvore</small></td>
+                <td>Grupo = <code>tProjetos[Setor]</code> → Valores = <code>[População Beneficiada Total]</code>. Ativar etiquetas com valor e percentagem. Tamanho proporcional ao alcance social.</td>
+                <td>Peso social de cada setor — quais setores alcançam mais pessoas.</td>
+              </tr>
+              <tr>
+                <td><strong>Scatter Custo × Benefício</strong><br><small>Visual: Dispersão</small></td>
+                <td>Eixo X = <code>[Custo Médio por Beneficiário]</code> → Eixo Y = <code>[População Beneficiada Total]</code> → Tamanho = <code>[Orçamento Previsto Total]</code> → Legenda = <code>tProjetos[Setor]</code>. Cada ponto é um setor no contexto filtrado. Bolhas maiores = mais orçamento.</td>
+                <td>Eficiência relativa dos setores: quadrante superior-esquerdo = alta população + baixo custo.</td>
+              </tr>
+              <tr>
+                <td><strong>Barras por Tipo de Projeto</strong><br><small>Visual: Gráfico de Barras</small></td>
+                <td>Eixo Y = <code>tProjetos[Tipo_Projeto]</code> → Eixo X = <code>[População Beneficiada Total]</code>. Ordenar descendente. Ativar etiquetas de dados com formatação de inteiro.</td>
+                <td>Qual tipo de projeto gera maior impacto em número de beneficiários.</td>
+              </tr>
+              <tr>
+                <td><strong>Funil por Faixa</strong><br><small>Visual: Funil</small></td>
+                <td>Grupo = <code>tProjetos[Faixa_Beneficiarios]</code> → Valores = <code>[Total Projetos]</code>. Ordenar manualmente: Local, Regional, Massivo (usar dStatus ou ordenação manual no campo). Cores: Local = cinzento, Regional = azul claro, Massivo = azul escuro.</td>
+                <td>Pirâmide de impacto: quantos projetos atingem escala Local vs Massiva.</td>
+              </tr>
+              <tr>
+                <td><strong>Slicers (4)</strong><br><small>Visual: Segmentação</small></td>
+                <td>Campos: <code>tProjetos[Faixa_Beneficiarios]</code> (lista), <code>tProjetos[Eficiencia_Categoria]</code> (lista), <code>tProjetos[Setor]</code> (dropdown), <code>tProjetos[Regiao]</code> (dropdown).</td>
+                <td>Filtros por escala de impacto e eficiência.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="meta-row">
+          <div class="meta-box">
+            <div class="meta-label">Medidas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">[População Beneficiada Total]</span>
+              <span class="meta-tag">[Custo Médio por Beneficiário]</span>
+              <span class="meta-tag">[Beneficiários por Técnico]</span>
+              <span class="meta-tag">[Área Total Intervencionada (ha)]</span>
+              <span class="meta-tag">[Total Projetos]</span>
+              <span class="meta-tag">[Orçamento Previsto Total]</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Colunas calculadas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">Faixa_Beneficiarios</span>
+              <span class="meta-tag">Eficiencia_Categoria</span>
+              <span class="meta-tag">Regiao</span>
+              <span class="meta-tag">Custo_Por_Beneficiario</span>
+              <span class="meta-tag">Beneficiarios_Por_Tecnico</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S20: PÁGINA 6 -->
+  <section id="s20">
+    <div class="section-label">Página 6</div>
+    <h2>Evolução Temporal</h2>
+
+    <div class="page-card">
+      <div class="page-card-header" style="background:var(--p6)">
+        <h3>Página 6 — Evolução Temporal</h3>
+        <p class="page-desc">Tendências ao longo do tempo: evolução mensal e trimestral, comparação com ano anterior, crescimento YoY por setor e média móvel de 12 meses.</p>
+        <span class="page-num">P6</span>
+      </div>
+      <div class="page-card-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Visual</th><th>Como construir (campos + passos)</th><th>O que mostra</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Linha + Colunas Mensal</strong><br><small>Visual: Combinado</small></td>
+                <td>Visual Gráfico de Linhas e Colunas Agrupadas → Eixo X = <code>dCalendario[AnoMes]</code> → Valores de Coluna = <code>[Orçamento Previsto Total]</code> → Valores de Linha = <code>[Total Projetos]</code> (eixo Y secundário). Títulos dos dois eixos Y distintos.</td>
+                <td>Evolução mensal combinada do investimento e do número de projetos.</td>
+              </tr>
+              <tr>
+                <td><strong>Colunas por Trimestre</strong><br><small>Visual: Colunas Agrupadas</small></td>
+                <td>Eixo X = <code>dCalendario[AnoTrimestre]</code> (ex: "2023 T1") → Valores = <code>[Projetos Iniciados no Trimestre]</code>. Ordenar o campo AnoTrimestre de forma cronológica. Cores por Ano (Legenda = <code>dCalendario[Ano]</code>).</td>
+                <td>Sazonalidade trimestral no arranque de novos projetos.</td>
+              </tr>
+              <tr>
+                <td><strong>Linha YTD vs Ano Anterior</strong><br><small>Visual: Gráfico de Linhas</small></td>
+                <td>Eixo X = <code>dCalendario[Mes]</code> → Linha 1 = <code>[Orçamento YTD]</code> (azul escuro) → Linha 2 = <code>[Orçamento Ano Anterior]</code> (cinzento tracejado). Legenda manual via nomes das séries. Útil para detetar aceleração ou atraso no ano corrente.</td>
+                <td>Comparação acumulada do ano atual vs ano anterior mês a mês.</td>
+              </tr>
+              <tr>
+                <td><strong>Barras % YoY por Setor</strong><br><small>Visual: Gráfico de Barras</small></td>
+                <td>Eixo Y = <code>tProjetos[Setor]</code> → Eixo X = <code>[% Crescimento YoY]</code>. Formatação Condicional nas barras: valores positivos = verde, negativos = vermelho (Formato → Cores de Dados → Formatação Condicional → Regras: ≥ 0 = verde, &lt; 0 = vermelho). Linha de referência X=0.</td>
+                <td>Setores em crescimento vs em retração face ao ano anterior.</td>
+              </tr>
+              <tr>
+                <td><strong>Média Móvel 12 Meses</strong><br><small>Visual: Gráfico de Linhas</small></td>
+                <td>Eixo X = <code>dCalendario[Date]</code> (nível mês) → Valores = <code>[Projetos Móvel 12 Meses]</code>. Linha suavizada (Formato → Forma da Linha → Suave). Remover marcadores. Usar escala de tempo contínua no eixo X.</td>
+                <td>Tendência suavizada do portfólio nos últimos 12 meses — elimina sazonalidade.</td>
+              </tr>
+              <tr>
+                <td><strong>Matriz Ano × Mês</strong><br><small>Visual: Matriz</small></td>
+                <td>Linhas = <code>tProjetos[Ano_Inicio]</code> → Colunas = <code>tProjetos[Mes_Inicio]</code> (ordenar pela coluna numérica Mes_Inicio) → Valores = <code>[Total Projetos]</code>. Formatação Condicional → Cor de Fundo → Escala: branco (0) → azul (máx). Totais de linha e coluna ativados.</td>
+                <td>Padrão de sazonalidade histórico por ano — linhas quentes indicam meses de pico.</td>
+              </tr>
+              <tr>
+                <td><strong>Slicers (4)</strong><br><small>Visual: Segmentação</small></td>
+                <td>Campos: <code>dCalendario[Ano]</code>, <code>tProjetos[Trimestre_Inicio]</code>, <code>tProjetos[Setor]</code>, <code>tProjetos[Provincia]</code>. Estilo dropdown. Sincronizar Ano com as outras páginas.</td>
+                <td>Filtros temporais e dimensionais para análise histórica.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="meta-row">
+          <div class="meta-box">
+            <div class="meta-label">Medidas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">[Orçamento Previsto Total]</span>
+              <span class="meta-tag">[Total Projetos]</span>
+              <span class="meta-tag">[Projetos Iniciados no Trimestre]</span>
+              <span class="meta-tag">[Orçamento YTD]</span>
+              <span class="meta-tag">[Orçamento Ano Anterior]</span>
+              <span class="meta-tag">[% Crescimento YoY]</span>
+              <span class="meta-tag">[Projetos Móvel 12 Meses]</span>
+            </div>
+          </div>
+          <div class="meta-box">
+            <div class="meta-label">Colunas calculadas usadas</div>
+            <div class="meta-items">
+              <span class="meta-tag">Ano_Inicio</span>
+              <span class="meta-tag">Mes_Inicio</span>
+              <span class="meta-tag">Trimestre_Inicio</span>
+              <span class="meta-tag">AnoMes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- S21: DICAS FINAIS -->
+  <section id="s21">
+    <div class="section-label">Secção 21</div>
+    <h2>Dicas Finais de Implementação</h2>
+    <p>Dez recomendações para um relatório robusto, performativo e fácil de manter.</p>
+
+    <div class="tip-grid">
+      <div class="tip-card">
+        <div class="tip-num">1</div>
+        <div class="tip-content">
+          <h4>Navegação entre Páginas</h4>
+          <p>Inserir → Botões → Navegador de Página. Colocar no rodapé ou numa faixa lateral. Estilo consistente com o tema do relatório.</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">2</div>
+        <div class="tip-content">
+          <h4>Drill-through para Ficha de Projeto</h4>
+          <p>Criar uma página oculta chamada "Ficha_Projeto". Em Filtros de Drill-through, adicionar <code>ID_Projeto</code>. Clicar com o botão direito num ponto de dados → Drill-through → Ficha_Projeto.</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">3</div>
+        <div class="tip-content">
+          <h4>Sincronizar Slicers Comuns</h4>
+          <p>Ver → Sincronizar Slicers. Selecionar o slicer de Ano → marcar todas as páginas nas colunas Sincronizar e Visível. Assim o filtro de ano afeta todo o relatório.</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">4</div>
+        <div class="tip-content">
+          <h4>Tooltips Personalizados</h4>
+          <p>Criar uma página oculta "tt_Projeto" com informação detalhada por projeto. Nos visuais principais: Formato → Dica de Ferramenta → Tipo = Página de Relatório → selecionar tt_Projeto.</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">5</div>
+        <div class="tip-content">
+          <h4>Paleta Consistente</h4>
+          <p>Usar azul-verde (#1F4E79, #2E7D32) para valores positivos e progresso. Reservar vermelho (#C62828) apenas para alertas, atrasos ou cancelamentos. Nunca usar vermelho como cor decorativa.</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">6</div>
+        <div class="tip-content">
+          <h4>Sem Mapas Geográficos</h4>
+          <p>Não usar Bing Maps, ArcGIS Maps, Shape Map ou Filled Map. A cobertura do Bing em Angola é insuficiente. Substituir sempre por gráficos de barras, matrizes ou treemaps como documentado neste manual.</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">7</div>
+        <div class="tip-content">
+          <h4>Performance: Medidas vs Colunas</h4>
+          <p>Preferir medidas DAX em vez de colunas calculadas sempre que o cálculo depende de contexto de filtro (ex: totais, percentagens). Colunas calculadas apenas para atributos fixos por linha (ex: Regiao, Faixa, categoria).</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">8</div>
+        <div class="tip-content">
+          <h4>Layout Mobile</h4>
+          <p>Vista → Telemóvel para criar um layout otimizado para smartphone. Manter apenas os 5 KPIs e o Top 10 mais crítico. Slicers como dropdown. Testar no Power BI Mobile antes de publicar.</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">9</div>
+        <div class="tip-content">
+          <h4>Row-Level Security (RLS)</h4>
+          <p>Modelo → Funções de Segurança → criar função "Região Norte" com filtro <code>tProjetos[Regiao] = "Norte"</code>. Atribuir utilizadores do Active Directory a cada função no serviço Power BI. Cada utilizador vê apenas a sua região.</p>
+        </div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-num">10</div>
+        <div class="tip-content">
+          <h4>Refresh Agendado e Alertas</h4>
+          <p>No serviço Power BI, configurar atualização diária às 6h. Criar alertas de dados nos KPIs: <code>[% Projetos em Atraso]</code> &gt; 20% e <code>[Taxa de Execução Orçamental]</code> &lt; 60% enviam notificação por email automática.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box warning" style="margin-top:28px">
+      <p><strong>Ordem recomendada de construção:</strong> (1) Importar tProjetos → (2) Criar dCalendario e marcar como tabela de datas → (3) Criar relações no modelo → (4) Criar todas as medidas KPI → (5) Criar colunas calculadas e dimensões → (6) Construir as 6 páginas visual a visual → (7) Configurar slicers sincronizados → (8) Configurar drill-through, tooltips e navegação → (9) Publicar e configurar RLS e refresh.</p>
+    </div>
+  </section>
+
+  </div><!-- /content -->
+</main>
+
+<script>
+// === THEME ===
+const html = document.documentElement;
+const saved = localStorage.getItem('pbi-theme') || 'light';
+html.setAttribute('data-theme', saved);
+updateThemeBtn(saved);
+
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const cur = html.getAttribute('data-theme');
+  const next = cur === 'light' ? 'dark' : 'light';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('pbi-theme', next);
+  updateThemeBtn(next);
+});
+
+function updateThemeBtn(theme) {
+  const lbl = document.getElementById('theme-label');
+  const ico = document.getElementById('theme-icon');
+  if (theme === 'dark') {
+    lbl.textContent = 'Escuro';
+    ico.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  } else {
+    lbl.textContent = 'Claro';
+    ico.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+  }
+}
+
+// === HAMBURGER ===
+const hamburger = document.getElementById('hamburger');
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebar-overlay');
+hamburger.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+  overlay.classList.toggle('active');
+});
+overlay.addEventListener('click', () => {
+  sidebar.classList.remove('open');
+  overlay.classList.remove('active');
+});
+
+// === PROGRESS BAR ===
+const progressBar = document.getElementById('progress-bar');
+function updateProgress() {
+  const main = document.getElementById('main');
+  const scrollTop = window.scrollY || document.documentElement.scrollTop;
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docH > 0 ? (scrollTop / docH) * 100 : 0;
+  progressBar.style.width = pct + '%';
+}
+
+// === BACK TO TOP ===
+const backTop = document.getElementById('back-to-top');
+function updateBackTop() {
+  if (window.scrollY > 300) backTop.classList.add('visible');
+  else backTop.classList.remove('visible');
+}
+backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+window.addEventListener('scroll', () => {
+  updateProgress();
+  updateBackTop();
+  updateActiveNav();
+}, { passive: true });
+
+// === SCROLL SPY ===
+const sections = document.querySelectorAll('section[id]');
+const navItems = document.querySelectorAll('.nav-item[data-section]');
+
+function updateActiveNav() {
+  let current = '';
+  const offset = 80;
+  sections.forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - offset) {
+      current = sec.id;
+    }
+  });
+  navItems.forEach(item => {
+    item.classList.toggle('active', item.getAttribute('data-section') === current);
+  });
+}
+
+// === INTERSECTION OBSERVER (fade in) ===
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.05 });
+sections.forEach(s => observer.observe(s));
+
+// === COPY BUTTONS ===
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const text = btn.getAttribute('data-copy');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.classList.add('copied');
+      btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copiado!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar';
+      }, 2000);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.classList.add('copied');
+      btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copiado!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar';
+      }, 2000);
+    });
+  });
+});
+
+// === SEARCH ===
+const searchInput = document.getElementById('search-input');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  navItems.forEach(item => {
+    const txt = item.textContent.toLowerCase();
+    item.style.display = (q === '' || txt.includes(q)) ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nav-group-label').forEach(lbl => {
+    const group = lbl.closest('.nav-group');
+    if (!group) return;
+    const visible = [...group.querySelectorAll('.nav-item')].some(i => i.style.display !== 'none');
+    lbl.style.display = visible ? 'block' : 'none';
+  });
+});
+
+// Initial state
+updateProgress();
+updateActiveNav();
+</script>
+</body>
+</html>
